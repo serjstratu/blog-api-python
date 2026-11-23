@@ -14,6 +14,7 @@ def create_notification(
     notification_type: str,
     entity_type: str | None,
     entity_id: int | None,
+    post_id: int | None,
     message: str,
 ) -> Notification | None:
     if actor_id is not None and actor_id == recipient_id:
@@ -24,6 +25,7 @@ def create_notification(
         type=notification_type,
         entity_type=entity_type,
         entity_id=entity_id,
+        post_id=post_id,
         message=message[:255],
     )
     db.add(notification)

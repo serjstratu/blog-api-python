@@ -168,6 +168,7 @@ def increment_post_reaction(
             notification_type="reaction",
             entity_type="post",
             entity_id=post.id,
+            post_id=post.id,
             message="Someone reacted to your post.",
         )
 

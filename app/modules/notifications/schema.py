@@ -10,6 +10,7 @@ class NotificationResponse(BaseModel):
     type: str
     entity_type: str | None
     entity_id: int | None
+    post_id: int | None
     message: str
     is_read: bool
     created_at: datetime

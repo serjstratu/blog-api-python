@@ -76,6 +76,7 @@ def create_comment(
         notification_type="reply" if parent is not None else "comment",
         entity_type="comment",
         entity_id=comment.id,
+        post_id=post_id,
         message="Someone replied to your comment." if parent is not None else "Someone commented on your post.",
     )
     db.commit()

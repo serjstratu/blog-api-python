@@ -85,7 +85,7 @@ Logout revokes the refresh token and clears the cookie. An access token already 
 | PATCH | `/api/notifications/read-all` | Authenticated | Mark all of the current user's notifications as read |
 | GET | `/api/notifications/stream` | Access-token cookie | Receive new notifications through SSE |
 
-The list endpoint is paginated and each user's notifications are private. The SSE stream emits `notification` events containing the notification JSON. Use browser `EventSource` with `withCredentials: true`; login and refresh set a short-lived HttpOnly access-token cookie scoped to the stream path. The current event source polls PostgreSQL once per second, so it works across API workers without an in-memory-only event bus. Comments, replies, and post reactions create notifications for the affected post/comment owner.
+The list endpoint is paginated and each user's notifications are private. Each notification includes `postId` so the frontend can navigate to the related post. The SSE stream emits `notification` events containing the notification JSON. Use browser `EventSource` with `withCredentials: true`; login and refresh set a short-lived HttpOnly access-token cookie scoped to the stream path. The current event source polls PostgreSQL once per second, so it works across API workers without an in-memory-only event bus. Comments, replies, and post reactions create notifications for the affected post/comment owner.
 
 ### Users
 
