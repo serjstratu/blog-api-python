@@ -16,10 +16,13 @@ def list_posts(
     limit: int,
     offset: int,
     tag: str | None = None,
+    user_id: int | None = None,
 ) -> tuple[list[Post], int]:
     filters = [Post.status == "published"]
     if tag:
         filters.append(Post.tags.overlap([tag]))
+    if user_id is not None:
+        filters.append(Post.user_id == user_id)
 
     query = (
         select(Post)

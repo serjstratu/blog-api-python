@@ -33,6 +33,7 @@ def list_posts(
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     tag: str | None = Query(default=None),
+    user_id: int | None = Query(default=None, ge=1),
     db: Session = Depends(get_db),
 ):
     normalized_tag = tag.strip().lower() if tag and tag.strip() else None
@@ -41,6 +42,7 @@ def list_posts(
         limit=limit,
         offset=offset,
         tag=normalized_tag,
+        user_id=user_id,
     )
     current_page = offset // limit + 1
     total_pages = (total_items + limit - 1) // limit
