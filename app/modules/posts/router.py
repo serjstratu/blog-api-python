@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-from app.modules.auth.dependencies import get_current_user
+from app.modules.auth.dependencies import get_current_user, get_optional_current_user
 from app.modules.posts import service
 from app.modules.posts.model import Post
 from app.modules.posts.schema import (
@@ -34,8 +34,21 @@ def list_posts(
     offset: int = Query(default=0, ge=0),
     tag: str | None = Query(default=None),
     user_id: int | None = Query(default=None, ge=1),
+    include_unpublished: bool = Query(default=False),
     db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_current_user),
 ):
+    if include_unpublished:
+        is_admin = current_user is not None and any(
+            role.lower() == "admin" for role in (current_user.roles or [])
+        )
+        is_owner = current_user is not None and user_id == current_user.id
+        if not is_admin and not is_owner:
+            raise HTTPException(
+                status_code=403,
+                detail="You can only view your own unpublished posts",
+            )
+
     normalized_tag = tag.strip().lower() if tag and tag.strip() else None
     posts, total_items = service.list_posts(
         db,
@@ -43,6 +56,7 @@ def list_posts(
         offset=offset,
         tag=normalized_tag,
         user_id=user_id,
+        include_unpublished=include_unpublished,
     )
     current_page = offset // limit + 1
     total_pages = (total_items + limit - 1) // limit
@@ -61,8 +75,22 @@ def list_posts(
 
 
 @router.get("/{post_id}", response_model=PostResponse)
-def get_post(post_id: int, db: Session = Depends(get_db)):
-    post = service.get_post(db, post_id)
+def get_post(
+    post_id: int,
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_current_user),
+):
+    is_admin = current_user is not None and any(
+        role.lower() == "admin" for role in (current_user.roles or [])
+    )
+    post = service.get_post(
+        db,
+        post_id,
+        include_unpublished=True,
+    )
+    if post is not None and post.status != "published":
+        if current_user is None or (post.user_id != current_user.id and not is_admin):
+            post = None
     if post is None:
         raise HTTPException(status_code=404, detail="Post not found")
     return post

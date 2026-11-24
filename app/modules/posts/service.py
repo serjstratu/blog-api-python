@@ -17,8 +17,9 @@ def list_posts(
     offset: int,
     tag: str | None = None,
     user_id: int | None = None,
+    include_unpublished: bool = False,
 ) -> tuple[list[Post], int]:
-    filters = [Post.status == "published"]
+    filters = [] if include_unpublished else [Post.status == "published"]
     if tag:
         filters.append(Post.tags.overlap([tag]))
     if user_id is not None:
@@ -37,9 +38,14 @@ def list_posts(
     return posts, total_items
 
 
-def get_post(db: Session, post_id: int) -> Post | None:
+def get_post(
+    db: Session,
+    post_id: int,
+    *,
+    include_unpublished: bool = False,
+) -> Post | None:
     post = db.get(Post, post_id)
-    if post is None or post.status != "published":
+    if post is None or (post.status != "published" and not include_unpublished):
         return None
     return post
 
