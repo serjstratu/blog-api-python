@@ -9,6 +9,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.posts.router import router as posts_router
 from app.modules.comments.router import router as comments_router
 from app.modules.notifications.router import router as notifications_router
+from app.modules.favorites.router import router as favorites_router
 
 
 app = FastAPI(
@@ -43,6 +44,11 @@ app.include_router(
 
 app.include_router(
     notifications_router,
+    prefix="/api"
+)
+
+app.include_router(
+    favorites_router,
     prefix="/api"
 )
 

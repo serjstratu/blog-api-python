@@ -32,9 +32,9 @@ REST API backend for a blog application, built with FastAPI, SQLAlchemy, and Pos
    REFRESH_COOKIE_SAMESITE=lax
    ```
 
-3. Make sure the database has a `users` table with `avatar` and `bio` columns. Run the SQL in `app/scripts/create_posts_table.sql`, `app/scripts/create_comments_table.sql`, `app/scripts/create_refresh_tokens_table.sql`, `app/scripts/create_post_reactions_table.sql`, and `app/scripts/create_notifications_table.sql` against the same PostgreSQL database, using a client such as pgAdmin or `psql`.
+3. Make sure the database has a `users` table with `avatar` and `bio` columns. Run the SQL in `app/scripts/create_posts_table.sql`, `app/scripts/create_comments_table.sql`, `app/scripts/create_refresh_tokens_table.sql`, `app/scripts/create_post_reactions_table.sql`, `app/scripts/create_notifications_table.sql`, and `app/scripts/create_favorite_posts_table.sql` against the same PostgreSQL database, using a client such as pgAdmin or `psql`.
 
-   The PostgreSQL role specified in `DATABASE_URL` needs read/write privileges on `posts`, `comments`, `refresh_tokens`, `post_reactions`, and `notifications`, plus `USAGE` and `SELECT` privileges on the `posts`, `comments`, and `notifications` ID sequences. These tables reference the existing `users` table.
+   The PostgreSQL role specified in `DATABASE_URL` needs read/write privileges on `posts`, `comments`, `refresh_tokens`, `post_reactions`, `notifications`, and `favorite_posts`, plus `USAGE` and `SELECT` privileges on the `posts`, `comments`, and `notifications` ID sequences. These tables reference the existing `users` table.
 
 4. Start the API:
 
@@ -132,6 +132,16 @@ Example create-post body. The `slug`, `excerpt`, `image`, `status`, `categoryId`
 Allowed `status` values are `draft`, `published`, and `archived`. If `slug` is omitted, it is generated from the title. New posts default to `draft`; public GET routes return only published posts.
 
 The posts listing returns a `data` array and a `pagination` object with `currentPage`, `perPage`, `totalItems`, `totalPages`, `hasNextPage`, and `hasPreviousPage`. `limit` defaults to `20` (maximum `100`), and `offset` defaults to `0`. The optional `tag` filter returns published posts tagged with the requested value, for example `/api/posts?tag=react`. The optional `user_id` filter returns posts created by that user, for example `/api/posts?user_id=1`; by default, only published posts are visible. To include drafts and archived posts, the authenticated owner can request `/api/posts?user_id=1&include_unpublished=true`. Administrators can use this option for any user.
+
+### Favorites
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/favorites?user_id=1&limit=20&offset=0` | List a user's favorite post IDs and post details |
+| POST | `/api/favorites/{post_id}` | Add a published post to the authenticated user's favorites |
+| DELETE | `/api/favorites/{post_id}` | Remove a post from the authenticated user's favorites |
+
+The `(user_id, post_id)` pair is unique, so adding the same favorite more than once is safe. GET accepts a `user_id` query parameter and is public. POST and DELETE require an access token and always modify the authenticated user's favorites.
 
 Each user has one reaction per post, stored in `post_reactions`. Repeating the same request does not change the counters; switching from like to dislike (or vice versa) moves the user's reaction and updates both counters. Use `DELETE /api/posts/{id}/reaction` to remove your reaction. Reaction endpoints return `postId`, `likes`, `dislikes`, and `myReaction`.
 
