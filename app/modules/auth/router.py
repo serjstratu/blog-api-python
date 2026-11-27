@@ -12,7 +12,12 @@ from app.db.database import get_db
 from app.modules.auth.dependencies import ACCESS_COOKIE_NAME
 
 from app.modules.auth import service
-from app.modules.auth.schema import AccessTokenResponse, LoginRequest, TokenResponse
+from app.modules.auth.schema import (
+    AccessTokenResponse,
+    LoginRequest,
+    RegisterRequest,
+    TokenResponse,
+)
 from app.modules.users.schema import UserResponse
 
 
@@ -84,6 +89,37 @@ def login(
         access_token=access_token,
         expires_in=settings.access_token_expire_minutes * 60,
         user=UserResponse.model_validate(user)
+    )
+
+
+@router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
+def register(
+    credentials: RegisterRequest,
+    response: Response,
+    db: Session = Depends(get_db),
+):
+    user = service.register_user(db, credentials)
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Username or email is already registered",
+        )
+
+    access_token = create_access_token(str(user.id))
+    refresh_token, refresh_token_id, refresh_expires_at = create_refresh_token(str(user.id))
+    service.save_refresh_token(
+        db,
+        token_id=refresh_token_id,
+        user_id=user.id,
+        expires_at=refresh_expires_at,
+    )
+    _set_refresh_cookie(response, refresh_token)
+    _set_access_cookie(response, access_token)
+
+    return TokenResponse(
+        access_token=access_token,
+        expires_in=settings.access_token_expire_minutes * 60,
+        user=UserResponse.model_validate(user),
     )
 
 

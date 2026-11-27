@@ -52,16 +52,30 @@ API routes use the `/api` prefix.
 
 | Method | Endpoint | Description |
 |---|---|---|
+| POST | `/api/auth/register` | Create an account and receive access/refresh tokens |
 | POST | `/api/auth/login` | Log in with a username or email and receive a JWT access token |
 | POST | `/api/auth/refresh` | Exchange the HttpOnly refresh-token cookie for a new access token and rotated refresh-token cookie |
 | POST | `/api/auth/logout` | Revoke the refresh token and clear its cookie |
 
-Example request body:
+Login request body:
 
 ```json
 {
   "login": "user@example.com",
   "password": "your-password"
+}
+```
+
+Registration expects `name`, `username`, `email`, and a password of at least 8 characters. New accounts receive the `user` role; duplicate usernames or emails return `409 Conflict`.
+
+Example registration request:
+
+```json
+{
+  "name": "Serj Stratu",
+  "username": "serj",
+  "email": "serj@example.com",
+  "password": "choose-a-strong-password"
 }
 ```
 

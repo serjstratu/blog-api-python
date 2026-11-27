@@ -3,9 +3,10 @@ from datetime import datetime, timezone
 from sqlalchemy import select, or_, func
 from sqlalchemy.orm import Session
 
-from app.core.security import verify_password
+from app.core.security import hash_password, verify_password
 from app.modules.users.model import User
 from app.modules.auth.refresh_model import RefreshToken
+from app.modules.auth.schema import RegisterRequest
 
 
 def authenticate_user(
@@ -36,6 +37,43 @@ def authenticate_user(
     db.commit()
     db.refresh(user)
 
+    return user
+
+
+def register_user(db: Session, data: RegisterRequest) -> User | None:
+    username = data.username.strip().lower()
+    email = data.email.strip().lower()
+
+    existing_user = db.scalar(
+        select(User.id)
+        .where(
+            or_(
+                func.lower(User.username) == username,
+                func.lower(User.email) == email,
+            )
+        )
+        .limit(1)
+    )
+    if existing_user is not None:
+        return None
+
+    now = datetime.now(timezone.utc)
+    user = User(
+        name=data.name.strip(),
+        username=username,
+        email=email,
+        password_hash=hash_password(data.password),
+        avatar=None,
+        bio=None,
+        phone=None,
+        roles=["user"],
+        last_login=now,
+        created_at=now,
+        updated_at=now,
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
     return user
 
 
