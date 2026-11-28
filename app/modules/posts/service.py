@@ -15,13 +15,13 @@ def list_posts(
     *,
     limit: int,
     offset: int,
-    tag: str | None = None,
+    tags: list[str] | None = None,
     user_id: int | None = None,
     include_unpublished: bool = False,
 ) -> tuple[list[Post], int]:
     filters = [] if include_unpublished else [Post.status == "published"]
-    if tag:
-        filters.append(Post.tags.overlap([tag]))
+    if tags:
+        filters.append(Post.tags.overlap(tags))
     if user_id is not None:
         filters.append(Post.user_id == user_id)
 

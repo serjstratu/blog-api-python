@@ -33,6 +33,7 @@ def list_posts(
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     tag: str | None = Query(default=None),
+    tags: list[str] | None = Query(default=None),
     user_id: int | None = Query(default=None, ge=1),
     include_unpublished: bool = Query(default=False),
     db: Session = Depends(get_db),
@@ -49,12 +50,22 @@ def list_posts(
                 detail="You can only view your own unpublished posts",
             )
 
-    normalized_tag = tag.strip().lower() if tag and tag.strip() else None
+    raw_tags = [*(tags or [])]
+    if tag:
+        raw_tags.append(tag)
+    normalized_tags = list(
+        dict.fromkeys(
+            value.strip().lower()
+            for raw_tag in raw_tags
+            for value in raw_tag.split(",")
+            if value.strip()
+        )
+    )
     posts, total_items = service.list_posts(
         db,
         limit=limit,
         offset=offset,
-        tag=normalized_tag,
+        tags=normalized_tags or None,
         user_id=user_id,
         include_unpublished=include_unpublished,
     )

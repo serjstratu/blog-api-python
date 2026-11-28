@@ -145,7 +145,7 @@ Example create-post body. The `slug`, `excerpt`, `image`, `status`, `categoryId`
 
 Allowed `status` values are `draft`, `published`, and `archived`. If `slug` is omitted, it is generated from the title. New posts default to `draft`; public GET routes return only published posts.
 
-The posts listing returns a `data` array and a `pagination` object with `currentPage`, `perPage`, `totalItems`, `totalPages`, `hasNextPage`, and `hasPreviousPage`. `limit` defaults to `20` (maximum `100`), and `offset` defaults to `0`. The optional `tag` filter returns published posts tagged with the requested value, for example `/api/posts?tag=react`. The optional `user_id` filter returns posts created by that user, for example `/api/posts?user_id=1`; by default, only published posts are visible. To include drafts and archived posts, the authenticated owner can request `/api/posts?user_id=1&include_unpublished=true`. Administrators can use this option for any user.
+The posts listing returns a `data` array and a `pagination` object with `currentPage`, `perPage`, `totalItems`, `totalPages`, `hasNextPage`, and `hasPreviousPage`. `limit` defaults to `20` (maximum `100`), and `offset` defaults to `0`. Filter by tag with either `tag=test` or `tags=test`; `tags` can be repeated or comma-separated, and matches posts containing any requested tag. The optional `user_id` filter returns posts created by that user, for example `/api/posts?user_id=1`; by default, only published posts are visible. To include drafts and archived posts, the authenticated owner can request `/api/posts?user_id=1&include_unpublished=true`. Administrators can use this option for any user.
 
 ### Favorites
 
